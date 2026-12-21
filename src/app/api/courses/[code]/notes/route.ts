@@ -3,6 +3,7 @@ import { findCourse, notes } from '@/server/db';
 import { getSession } from '@/lib/session';
 import { apiError, readJson, validationError } from '@/lib/http';
 import { NoteInput } from '@/features/feedback/schema';
+import { sanitizeNote } from '@/server/sanitize';
 
 // Teachers post short formatted notes (announcements) that every student sees on the course page.
 export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
@@ -15,6 +16,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   const parsed = NoteInput.safeParse(await readJson(req));
   if (!parsed.success) return validationError(parsed.error);
 
-  notes.set(code, [...(notes.get(code) ?? []), parsed.data.html]);
-  return NextResponse.json({ data: { code, html: parsed.data.html } }, { status: 201 });
+  const html = sanitizeNote(parsed.data.html); // clean on the way in
+  notes.set(code, [...(notes.get(code) ?? []), html]);
+  return NextResponse.json({ data: { code, html } }, { status: 201 });
 }
