@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { verifySessionToken, SESSION_COOKIE } from '@/lib/session';
+import { verifySessionToken, SESSION_COOKIE } from '@/lib/session-token';
 
 // Admin area: only admins may open these pages.
 export async function middleware(req: NextRequest) {
