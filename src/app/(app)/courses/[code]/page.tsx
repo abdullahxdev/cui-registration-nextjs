@@ -6,6 +6,7 @@ import { getSession } from '@/lib/session';
 import { DEPARTMENT_NAMES } from '@/features/courses/constants';
 import SeatsBadge from '@/features/courses/SeatsBadge';
 import { seatsLeft } from '@/features/courses/api';
+import SeatAlertButton from '@/features/courses/SeatAlertButton';
 import NoteForm from '@/features/courses/NoteForm';
 
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,7 @@ export default async function CoursePage({ params }: { params: Promise<{ code: s
       </div>
       <div className="flex items-center gap-3">
         <SeatsBadge left={seatsLeft(course)} capacity={course.capacity} />
+        <SeatAlertButton code={course.code} />
       </div>
 
       <section aria-labelledby="notes-h" className="space-y-2">
