@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import ThemeToggle from './ThemeToggle';
 
-const NAV = [['/courses', 'Courses'], ['/profile', 'My profile'], ['/login', 'Log in']] as const;
+const NAV = [['/courses', 'Courses'], ['/profile', 'My profile'], ['/admin/feedback', 'Admin'], ['/login', 'Log in']] as const;
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
