@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { findUserByEmail, verifyPassword } from '@/server/db';
 import { createSessionToken, sessionCookie } from '@/lib/session';
 import { apiError, readJson } from '@/lib/http';
-import { clientIp, rateLimit, rateLimitHeaders } from '@/lib/rate-limit';
+import { clientIp, rateLimit, rateLimitHeaders, resetRateLimit } from '@/lib/rate-limit';
 
 const LoginInput = z.object({ email: z.string().email().max(200), password: z.string().min(1).max(200) });
 
@@ -32,6 +32,7 @@ export async function POST(req: Request) {
     // same answer for unknown email and wrong password (no user enumeration)
     return apiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
   }
+  resetRateLimit(`login:${ip}:${email}`); // a successful login clears the account's counter
   const token = await createSessionToken({ sub: user.id, email: user.email, role: user.role });
   const res = NextResponse.json({ user: { name: user.name, email: user.email, role: user.role } });
   res.cookies.set(sessionCookie(token));

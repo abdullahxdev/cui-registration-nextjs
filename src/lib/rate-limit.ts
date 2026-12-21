@@ -27,3 +27,8 @@ export function clientIp(req: Request) {
 export function rateLimitHeaders(r: ReturnType<typeof rateLimit>): Record<string, string> {
   return { 'RateLimit-Limit': String(r.limit), 'RateLimit-Remaining': String(r.remaining), 'RateLimit-Reset': String(r.retryAfterSec) };
 }
+
+/** Forget a key, for example after a successful login. */
+export function resetRateLimit(key: string) {
+  buckets.delete(key);
+}
