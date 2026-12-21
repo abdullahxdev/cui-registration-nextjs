@@ -9,6 +9,7 @@ import { seatsLeft } from '@/features/courses/api';
 import FeedbackForm from '@/features/feedback/FeedbackForm';
 import SeatAlertButton from '@/features/courses/SeatAlertButton';
 import NoteForm from '@/features/courses/NoteForm';
+import { sanitizeNote } from '@/server/sanitize';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,8 +43,9 @@ export default async function CoursePage({ params }: { params: Promise<{ code: s
         <h2 id="notes-h" className="text-lg font-semibold">Teacher notes</h2>
         {courseNotes.length === 0 && <p className="text-sm text-muted-foreground">No notes yet.</p>}
         {courseNotes.map((html, i) => (
-          // Notes contain formatting (bold, lists), so they are rendered as HTML.
-          <div key={i} className="note rounded-md border p-3 text-sm" dangerouslySetInnerHTML={{ __html: html }} />
+          // Notes keep simple formatting, so they are HTML, but only after the allow-list
+          // sanitizer (again on the way out, in case older rows were stored unsanitized).
+          <div key={i} className="note rounded-md border p-3 text-sm" dangerouslySetInnerHTML={{ __html: sanitizeNote(html) }} />
         ))}
         {session && session.role !== 'student' && <NoteForm code={course.code} />}
       </section>
