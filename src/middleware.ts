@@ -37,7 +37,7 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const nonce = btoa(crypto.randomUUID()); // Web APIs only: middleware runs on the Edge runtime
   const csp = contentSecurityPolicy(nonce);
   // Next.js reads the nonce from the request's CSP header and adds it to its scripts.
   const headers = new Headers(req.headers);
