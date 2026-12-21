@@ -6,6 +6,7 @@ import { getSession } from '@/lib/session';
 import { DEPARTMENT_NAMES } from '@/features/courses/constants';
 import SeatsBadge from '@/features/courses/SeatsBadge';
 import { seatsLeft } from '@/features/courses/api';
+import FeedbackForm from '@/features/feedback/FeedbackForm';
 import SeatAlertButton from '@/features/courses/SeatAlertButton';
 import NoteForm from '@/features/courses/NoteForm';
 
@@ -47,6 +48,10 @@ export default async function CoursePage({ params }: { params: Promise<{ code: s
         {session && session.role !== 'student' && <NoteForm code={course.code} />}
       </section>
 
+      <section aria-labelledby="fb-h" className="space-y-2">
+        <h2 id="fb-h" className="text-lg font-semibold">Course feedback</h2>
+        {session ? <FeedbackForm code={course.code} /> : <p className="text-sm text-muted-foreground"><Link className="underline" href="/login">Log in</Link> to leave feedback.</p>}
+      </section>
     </div>
   );
 }
