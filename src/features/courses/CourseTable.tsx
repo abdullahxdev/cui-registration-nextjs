@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { seatsLeft, type Course } from './api';
 import { DEPARTMENT_NAMES } from './constants';
@@ -20,7 +21,9 @@ export default function CourseTable({ courses }: { courses: Course[] }) {
       <TableBody>
         {courses.map(c => (
           <TableRow key={c.code}>
-            <TableCell className="font-mono font-medium">{c.code}</TableCell>
+            <TableCell className="font-mono font-medium">
+              <Link href={`/courses/${c.code}`} className="underline-offset-4 hover:underline">{c.code}</Link>
+            </TableCell>
             <TableCell>{c.title}</TableCell>
             <TableCell>{DEPARTMENT_NAMES[c.department]}</TableCell>
             <TableCell className="text-right">{c.creditHours}</TableCell>
