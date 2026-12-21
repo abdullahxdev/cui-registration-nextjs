@@ -1,21 +1,29 @@
 import type { Metadata } from 'next';
-import { feedback } from '@/server/db';
+import { redirect } from 'next/navigation';
+import { AuthError, getFeedbackReport } from '@/server/dal';
 
 export const metadata: Metadata = { title: 'Feedback report' };
 export const dynamic = 'force-dynamic';
 
-// Only admins reach this page: middleware.ts redirects everyone else to /login.
-export default function AdminFeedbackPage() {
+// middleware.ts redirects non-admins first; the Data Access Layer checks again here.
+export default async function AdminFeedbackPage() {
+  let rows;
+  try {
+    rows = await getFeedbackReport();
+  } catch (err) {
+    if (err instanceof AuthError) redirect('/login?next=/admin/feedback');
+    throw err;
+  }
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold tracking-tight">Feedback report</h1>
-      {feedback.length === 0 ? <p className="text-muted-foreground">No feedback yet.</p> : (
+      {rows.length === 0 ? <p className="text-muted-foreground">No feedback yet.</p> : (
         <table className="w-full text-sm">
           <thead><tr className="text-left"><th className="py-2">Course</th><th>Rating</th><th>Comment</th><th>Student</th></tr></thead>
           <tbody>
-            {feedback.map((f) => (
-              <tr key={f.id} className="border-t"><td className="py-2 font-mono">{String(f.courseCode)}</td><td>{String(f.rating)}</td>
-                <td>{String(f.comment)}</td><td>{f.studentEmail}</td></tr>
+            {rows.map((f) => (
+              <tr key={f.id} className="border-t"><td className="py-2 font-mono">{f.courseCode}</td><td>{f.rating}</td>
+                <td>{f.comment}</td><td>{f.studentEmail}</td></tr>
             ))}
           </tbody>
         </table>
