@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
-import { feedback } from '@/server/db';
+import { authorize, getFeedbackReport } from '@/server/dal';
 
-// Admin report of all feedback. Protected by middleware.ts (admin pages).
+// Admin report of all feedback. Middleware does not run for /api routes, and even where it
+// does it is not trusted alone: the handler checks the session and the role itself.
 export async function GET() {
-  return NextResponse.json({ data: feedback, count: feedback.length });
+  const { error } = await authorize('admin');
+  if (error) return error;
+  const data = await getFeedbackReport();
+  return NextResponse.json({ data, count: data.length });
 }
