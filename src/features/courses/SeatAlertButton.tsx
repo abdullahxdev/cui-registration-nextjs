@@ -9,9 +9,10 @@ export default function SeatAlertButton({ code }: { code: string }) {
 
   async function subscribe() {
     setState('busy');
-    const res = await fetch('/api/partner/seat-alerts', {
+    // our own Route Handler adds the secret key on the server
+    const res = await fetch('/api/seat-alerts', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.NEXT_PUBLIC_PARTNER_API_KEY ?? '' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code }),
     });
     setState(res.ok ? 'done' : 'error');
